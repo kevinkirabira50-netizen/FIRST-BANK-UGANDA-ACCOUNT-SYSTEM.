@@ -1,0 +1,63 @@
+<project name="FirstBankUgandaAccountSystem" default="jar" basedir=".">
+    <description>Builds, tests, and runs the FirstBankUgandaAccountSystem application.</description>
+
+    <property name="src.dir" location="src"/>
+    <property name="build.dir" location="build"/>
+    <property name="dist.dir" location="dist"/>
+    <property name="lib.dir" location="lib"/>
+    <property name="database.dir" location="database"/>
+    <property name="docs.dir" location="docs"/>
+
+    <property name="main-class" value="bank.Main"/>
+
+    <path id="classpath">
+        <fileset dir="${lib.dir}" includes="**/*.jar"/>
+    </path>
+
+    <target name="init">
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+        <mkdir dir="${lib.dir}"/>
+        <mkdir dir="${database.dir}"/>
+        <mkdir dir="${docs.dir}"/>
+    </target>
+
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+
+    <target name="compile" depends="init">
+        <javac srcdir="${src.dir}" destdir="${build.dir}" classpathref="classpath" includeantruntime="false"/>
+    </target>
+
+    <target name="jar" depends="compile">
+        <jar destfile="${dist.dir}/FirstBankUgandaAccountSystem.jar" basedir="${build.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="${main-class}"/>
+            </manifest>
+            <zipfileset src="${lib.dir}/ucanaccess-5.0.1.jar" excludes="META-INF/*.SF"/>
+            <zipfileset src="${lib.dir}/commons-lang3-3.8.1.jar" excludes="META-INF/*.SF"/>
+            <zipfileset src="${lib.dir}/commons-logging-1.2.jar" excludes="META-INF/*.SF"/>
+            <zipfileset src="${lib.dir}/hsqldb-2.5.0.jar" excludes="META-INF/*.SF"/>
+            <zipfileset src="${lib.dir}/jackcess-3.0.1.jar" excludes="META-INF/*.SF"/>
+        </jar>
+    </target>
+
+    <target name="run" depends="jar">
+        <java jar="${dist.dir}/FirstBankUgandaAccountSystem.jar" fork="true">
+            <classpath>
+                <path refid="classpath"/>
+                <pathelement location="${dist.dir}/FirstBankUgandaAccountSystem.jar"/>
+            </classpath>
+        </java>
+    </target>
+
+    <target name="dist" depends="jar">
+        <mkdir dir="${dist.dir}/lib"/>
+        <copy todir="${dist.dir}/lib">
+            <fileset dir="${lib.dir}" includes="**/*.jar"/>
+        </copy>
+        <copy file="${database.dir}/FirstBank.accdb" todir="${dist.dir}/database"/>
+    </target>
+</project>
